@@ -33,7 +33,12 @@ const mimeTypes = {
 };
 
 function sendJson(res, status, payload) {
-  res.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
+  res.writeHead(status, {
+    "Content-Type": "application/json; charset=utf-8",
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type"
+  });
   res.end(JSON.stringify(payload));
 }
 
@@ -44,6 +49,16 @@ async function readBody(req) {
 }
 
 async function proxyDify(req, res) {
+  if (req.method === "OPTIONS") {
+    res.writeHead(204, {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type"
+    });
+    res.end();
+    return;
+  }
+
   if (req.method !== "POST") {
     sendJson(res, 405, { error: "Method Not Allowed" });
     return;
@@ -105,7 +120,8 @@ async function proxyDify(req, res) {
 
       res.writeHead(upstream.ok && !workflowError ? 200 : 502, {
         "Content-Type": "application/json; charset=utf-8",
-        "Cache-Control": "no-store"
+        "Cache-Control": "no-store",
+        "Access-Control-Allow-Origin": "*"
       });
       res.end(JSON.stringify({ answer, conversation_id: conversationId, error: workflowError || undefined }));
       return;
@@ -114,6 +130,7 @@ async function proxyDify(req, res) {
     res.writeHead(upstream.status, {
       "Content-Type": upstream.headers.get("content-type") || "text/event-stream; charset=utf-8",
       "Cache-Control": "no-cache",
+      "Access-Control-Allow-Origin": "*",
       Connection: "keep-alive"
     });
 
