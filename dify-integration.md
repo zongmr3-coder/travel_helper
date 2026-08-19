@@ -47,3 +47,21 @@ The page sends this payload to the server-side proxy:
 Set `window.ROAM_ASSISTANT_CONFIG.mode` to `dify` and point `endpoint` at the proxy route. The frontend already handles both JSON responses and Dify SSE streaming responses.
 
 Keep the Dify API key in the backend proxy. Do not place it in `travel-assistant.js` or any browser bundle.
+
+## Cloudflare Pages deployment
+
+The repository supports two deployment modes:
+
+- Local Node mode: run `server.mjs` for static files and the Dify proxy.
+- Cloudflare Pages mode: serve `index.html` and use `functions/api/dify/chat.js` as the Dify proxy.
+
+For Cloudflare Pages, configure the project with the repository root as the output directory. No framework build step is required; a blank build command or `exit 0` is sufficient for this static page.
+
+Add these variables in Cloudflare Pages settings under **Settings → Variables and Secrets**:
+
+```text
+DIFY_BASE_URL=https://your-public-dify-domain.example.com/v1
+DIFY_API_KEY=your-dify-api-key
+```
+
+`DIFY_BASE_URL` must be a publicly reachable HTTPS address. `127.0.0.1` and `localhost` only point to the machine running the request and cannot be used by Cloudflare Pages Functions to access a local Dify installation.
